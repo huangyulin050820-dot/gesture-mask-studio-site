@@ -1,6 +1,6 @@
 # 折映 REFRACT · 手势影像实验室
 
-一个完整的纯静态网页项目。通过摄像头识别双手，在实时画面上移动、缩放、叠加局部特效蒙版，并拍照、录制和下载合成影像。适合在 VS Code 编辑，上传 GitHub，部署 Cloudflare Pages。无需账号系统、数据库、后端或 API Key。
+一个完整的纯静态网页项目。通过摄像头识别双手，在实时画面上移动、缩放、叠加局部特效蒙版，并拍照、录制和下载合成影像。适合在 VS Code 编辑，上传 GitHub，并部署到 GitHub Pages 或 Cloudflare Pages。无需账号系统、数据库、后端或 API Key。
 
 ## 1. 在 VS Code 打开
 
@@ -9,9 +9,9 @@
 ### 方式 A：VS Code Live Server（无需 Node.js）
 
 1. 在 VS Code 扩展中安装 Live Server。
-2. 打开 `public/index.html`，右键选择 **Open with Live Server**。
+2. 打开 `index.html`，右键选择 **Open with Live Server**。
 3. 浏览器打开 localhost 或 127.0.0.1 地址后，点击「开启摄像头」并允许权限。
-4. 本项目已有 `.vscode/settings.json`，Live Server 默认以 public 为根目录。
+4. 本项目已有 `.vscode/settings.json`，Live Server 默认以项目根目录为站点根目录。
 
 ### 方式 B：Node.js
 
@@ -80,11 +80,17 @@ git remote add origin https://github.com/YOUR_NAME/YOUR_REPOSITORY.git
 git push -u origin main
 ```
 
-也可以使用 VS Code「源代码管理 → 发布到 GitHub」。整个 `public/vendor` 必须提交：包含模型、WASM 和运行库，缺少其中的文件会导致手势识别无法启动。单个依赖文件约 10 MB 以下，项目不依赖 Git LFS。
+也可以使用 VS Code「源代码管理 → 发布到 GitHub」。整个 `vendor` 文件夹必须提交：包含模型、WASM 和运行库，缺少其中的文件会导致手势识别无法启动。单个依赖文件约 10 MB 以下，项目不依赖 Git LFS。
 
-## 6. 部署 Cloudflare Pages
+## 6. 部署静态网站
 
-### 方案 A：连接 GitHub（建议）
+### 方案 A：GitHub Pages（GitHub 仓库直接部署）
+
+仓库已提供 `.github/workflows/deploy-pages.yml`。首次部署时，在 GitHub 仓库进入 **Settings → Pages**，将 **Source** 设为 **GitHub Actions**。之后每次更新 `main` 分支都会自动部署整个项目根目录。
+
+部署成功后，访问 `https://huangyulin050820-dot.github.io/gesture-mask-studio/`。首次构建通常需要几分钟；可在仓库的 **Actions** 页面查看部署状态。模型和 WASM 资源已随站点发布，摄像头需在 HTTPS 页面中授权。
+
+### 方案 B：连接 Cloudflare Pages
 
 1. 在 Cloudflare 的 **Workers & Pages** 中创建应用，进入 **Pages**。
 2. 选择导入已有 Git 仓库，授权并选择刚才上传的仓库。
@@ -95,24 +101,20 @@ git push -u origin main
 | Production branch | main |
 | Framework preset | None |
 | Build command | exit 0 |
-| Build output directory | public |
+| Build output directory | .（整个项目根目录） |
 | Root directory | 留空（仓库根目录就是本项目时） |
 | Environment variables | 无需填写 |
 
 4. 部署后打开 Cloudflare 返回的 HTTPS 地址，允许摄像头权限。
 5. 后续 push 到 main，Pages 会根据项目配置重新部署。
 
-如果你把整个项目文件夹放在仓库的一个子目录里，应把 Root directory 改为那个子目录；确保输出目录指向包含 index.html 的 public。
+如果你把整个项目文件夹放在仓库的一个子目录里，应把 Root directory 改为那个子目录；确保输出目录指向包含 index.html 的项目根目录。
 
-### 方案 B：直接上传
+### 方案 C：Cloudflare Direct Upload
 
-创建 Pages 的 Direct Upload 项目，上传本项目的 **public 文件夹内容**。上传后的站点根目录必须直接包含 index.html、style.css、app.js、renderer.js、gestures.js、vendor 和 _headers。不要把包含 README 的整个源码 ZIP 当作站点根目录上传。
+创建 Pages 的 Direct Upload 项目，**直接上传整个项目文件夹**（本项目站点文件已在根目录，含 index.html、style.css、app.js、renderer.js、gestures.js、vendor 和 _headers），不要再套一层 public 目录。仓库里不含 wrangler.jsonc，可放心直接上传。
 
 也可运行 `npm run build` 生成内容相同的 dist 文件夹，再上传 dist 的内容。若使用 Git 构建方案，亦可设置 Build command 为 `npm run build`、Build output directory 为 `dist`，这与前面的无构建配置二选一。
-
-### 如果使用 Cloudflare Workers 的静态资源部署
-
-项目提供 `wrangler.jsonc`，静态资源目录为 public。安装或使用 Cloudflare 官方 Wrangler 后运行 `npx wrangler deploy`，按其提示登录。此方案与 Pages 二选一；不要把本项目当作需要 Worker 服务端入口的项目。
 
 官方部署说明：https://developers.cloudflare.com/pages/framework-guides/deploy-anything/
 
@@ -120,17 +122,17 @@ git push -u origin main
 
 | 路径 | 用途 |
 | --- | --- |
-| public/index.html | 页面结构、中文文案、使用指南 |
-| public/style.css | 桌面、平板、手机样式 |
-| public/app.js | 摄像头、图层、手势交互、拍照、录像与下载 |
-| public/renderer.js | 动态演示画布、六种局部效果、透明合成、辅助线 |
-| public/gestures.js | 捏合/V 手势判定、镜像坐标、边界约束 |
-| public/vendor/ | MediaPipe 运行库、WASM、手势模型和许可证 |
-| public/_headers | Cloudflare Pages 响应头 |
+| index.html | 页面结构、中文文案、使用指南 |
+| style.css | 桌面、平板、手机样式 |
+| app.js | 摄像头、图层、手势交互、拍照、录像与下载 |
+| renderer.js | 动态演示画布、六种局部效果、透明合成、辅助线 |
+| gestures.js | 捏合/V 手势判定、镜像坐标、边界约束 |
+| vendor/ | MediaPipe 运行库、WASM、手势模型和许可证 |
+| _headers | Cloudflare Pages 响应头 |
 | scripts/serve.mjs | 无第三方依赖的本地静态服务 |
-| scripts/build.mjs | 将 public 复制为 dist |
+| scripts/build.mjs | 将上线文件复制为 dist |
 | tests/gestures.test.mjs | 坐标、手势判定、缩放和边界测试 |
-| wrangler.jsonc | Cloudflare Workers 静态资源部署配置 |
+| .github/workflows/deploy-pages.yml | GitHub Pages 自动部署配置 |
 
 修改界面颜色：编辑 style.css 顶部 :root 变量。修改手势灵敏度：编辑 gestures.js 中 pinch ratio 阈值（进入 .30，退出 .43）。修改默认蒙版：编辑 app.js 的 addLayer 与初始组合。添加新特效：在 renderer.js 的 EFFECTS 和 process 中扩展。
 
@@ -152,9 +154,9 @@ npm run build
 - 摄像头无法打开：检查 HTTPS/localhost、站点权限、系统摄像头权限，以及是否被其他程序占用。
 - 页面顶部出现黄色提示「页面正以 file:// 方式打开…」：表示当前是通过双击 HTML 或 VSCode 内置预览打开，浏览器会拦截手势识别所需的模块与 WASM。请改用 Live Server 或 `npm run dev` 以 http://localhost 方式打开。
 - 模型加载失败：检查 vendor 及其 wasm 子目录是否完整上传，文件名大小写是否一致。不要设置禁止 WebAssembly 的自定义 CSP。
-- 线上 404：确认 Cloudflare 输出目录为 public，且该目录中有 index.html。
+- 线上 404：确认 GitHub Actions 部署成功，或 Cloudflare 输出目录为整个项目根目录（或 dist）且其中有 index.html。
 - 不出现手势框：先确认状态为「手势识别：已开启」，将整只手放进画面，并打开「辅助线」。
 - 页面变慢：减少图层数量，关闭其他占用 GPU 的程序；实际性能以设备实测为准。
 - 拍照和录像不会自动写入你选择的磁盘目录，需要点击作品卡片上的下载。
 
-交付验证范围见 VALIDATION.md。项目源码与部署配置已经备齐，本次未代登录或发布到你的 GitHub / Cloudflare 账号。
+交付验证范围见 VALIDATION.md。GitHub Pages 已部署，在线地址为 https://huangyulin050820-dot.github.io/gesture-mask-studio/；真实摄像头与手势识别仍需在你的设备上测试。

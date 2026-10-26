@@ -6,7 +6,7 @@ import {
   contains,
   scaledLayer,
   keepInFrame,
-} from "../public/gestures.js";
+} from "../gestures.js";
 test("cover crop and mirrored camera coordinates agree with canvas", () => {
   assert.deepEqual(mapPoint({ x: 0.25, y: 0.5 }, 1280, 720, 1280, 720, false), {
     x: 0.25,

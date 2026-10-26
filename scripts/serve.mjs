@@ -1,7 +1,9 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-const root = path.resolve("public");
+import { fileURLToPath } from "node:url";
+// 站点文件位于项目根目录（无 public 子目录），取脚本所在目录的上级。
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",

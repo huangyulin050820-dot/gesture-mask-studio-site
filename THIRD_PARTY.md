@@ -2,7 +2,7 @@
 
 ## MediaPipe Tasks Vision
 
-Copyright Google LLC. Apache License 2.0; the full upstream license is included at public/vendor/LICENSE. Original bundle headers remain intact.
+Copyright Google LLC. Apache License 2.0; the full upstream license is included at vendor/LICENSE. Original bundle headers remain intact.
 
 Pinned package: @mediapipe/tasks-vision@0.10.22-rc.20250304
 
