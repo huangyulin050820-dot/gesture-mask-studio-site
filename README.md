@@ -86,9 +86,9 @@ git push -u origin main
 
 ### 方案 A：GitHub Pages（GitHub 仓库直接部署）
 
-仓库已提供 `.github/workflows/deploy-pages.yml`。首次部署时，在 GitHub 仓库进入 **Settings → Pages**，将 **Source** 设为 **GitHub Actions**。之后每次更新 `main` 分支都会自动部署整个项目根目录。
+仓库已提供 `.github/workflows/deploy-pages.yml`。首次部署前，在 GitHub 仓库进入 **Settings → Pages**，将 **Build and deployment → Source** 设为 **GitHub Actions**。之后每次更新 `main` 分支都会自动部署整个项目根目录。
 
-部署成功后，访问 `https://huangyulin050820-dot.github.io/gesture-mask-studio/`。首次构建通常需要几分钟；可在仓库的 **Actions** 页面查看部署状态。模型和 WASM 资源已随站点发布，摄像头需在 HTTPS 页面中授权。
+部署成功后，访问 `https://huangyulin050820-dot.github.io/gesture-mask-studio-site/`。首次构建通常需要几分钟；可在仓库的 **Actions** 页面查看部署状态。模型和 WASM 资源已随站点发布，摄像头需在 HTTPS 页面中授权。
 
 ### 方案 B：连接 Cloudflare Pages
 
@@ -159,4 +159,4 @@ npm run build
 - 页面变慢：减少图层数量，关闭其他占用 GPU 的程序；实际性能以设备实测为准。
 - 拍照和录像不会自动写入你选择的磁盘目录，需要点击作品卡片上的下载。
 
-交付验证范围见 VALIDATION.md。GitHub Pages 已部署，在线地址为 https://huangyulin050820-dot.github.io/gesture-mask-studio/；真实摄像头与手势识别仍需在你的设备上测试。
+交付验证范围见 VALIDATION.md。GitHub Pages 首次部署成功后，在线地址为 https://huangyulin050820-dot.github.io/gesture-mask-studio-site/；真实摄像头与手势识别仍需在你的设备上测试。
